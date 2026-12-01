@@ -1,0 +1,153 @@
+BSCS26118 - ICT Lab 13 Project Log Project: PDF Question-Answering
+Chatbot
+
+
+
+Task 1: Create my GitHub repository What I did: The project instructions
+required creating a GitHub repository named BSCS26118_ICT_project and
+adding a README file. Settings or values used: Repository name required
+by the instructions: BSCS26118_ICT_project. Problems and fixes: No
+GitHub repository creation issue was recorded in my project notes.
+Result: it worked
+
+Task 2: Create a text file for API keys What I did: Prepared a local
+place to keep the API credentials used by the notebook. Settings or
+values used: GROQ_API_KEY, PINECONE_API_KEY, CLOUDFLARE_API_TOKEN and
+CLOUDFLARE_ACCOUNT_ID. Problems and fixes
+
+
+Task 3: Create a Groq account and get an API key What I did: Set up Groq
+access and used its API key in the notebook to generate chatbot answers.
+Settings or values used: Groq chat model used successfully:
+openai/gpt-oss-20b. Problems and fixes: no problems encountered
+
+
+Task 4: Create a Pinecone account and get an API key What I did:
+Connected the notebook to Pinecone to store and retrieve the PDF chunk
+vectors. Settings or values used: Vector dimension = 1024; distance
+metric = cosine; cloud = AWS; region = us-east-1. Index names required
+for the three setups: rollno-chunk200, rollno-chunk500 and
+rollno-chunk1000 
+
+Task 5: Create a Cloudflare account and get the Account ID and API token
+What I did: Connected to Cloudflare Workers AI, which generates
+embeddings for the PDF chunks and user questions. Settings or values
+used: Embedding model = @cf/baai/bge-large-en-v1.5; vector dimension =
+1024. Problems and fixes: During testing, Cloudflare returned HTTP 429
+with error code 4006 and stated that the daily free allocation of 10,000
+neurons had been used. I printed the response status and response body
+before raise_for_status() to identify the cause. This was a Cloudflare
+usage-limit error, not a Python syntax error. Result: The notebook used
+the required BGE Large model.
+
+
+Task 6: Open the notebook and set up the connections What I did:
+Uploaded the provided notebook to Google Colab, saved a working copy,
+reviewed its sections and filled in the service connection details.
+Settings or values used: Google Colab; Cloudflare model =
+@cf/baai/bge-large-en-v1.5; Pinecone vector dimension = 1024; Groq model
+= openai/gpt-oss-20b.
+
+
+Task 7: Pass the PDF and create the embeddings What I did: Uploaded the
+provided PDF, extracted its text with PdfReader, split the text into
+chunks, generated embeddings through Cloudflare Workers AI and stored
+the vectors in Pinecone. Settings or values used: Initial/default setup:
+chunk_size = 500; chunk_overlap = 50; embedding model =
+@cf/baai/bge-large-en-v1.5; vector dimension = 1024; Pinecone index =
+rollno-chunk500. Problems
+and fixes: Cloudflare returned HTTP 429, code 4006, because the daily
+free neuron allocation had been used up. I inspected the response body
+to identify the quota issue. I also checked the Pinecone index naming
+because the creation and connection names must match exactly. Result:
+The PDF chatbot pipeline was made to work. The 500/50 setup produced
+3,288 chunks in the recorded experiment.
+
+Task 8: Write my own system prompt What I did: Added a system prompt
+that defines the chatbot a (RAG)assistant and restricts it to information retrieved from the uploaded
+PDF. Settings or values used: System prompt: Role: You are a RAG model.
+Your role is to answer the question provided in the prompt using only
+the content provided in the uploaded PDF.
+
+Task: Use the information from the PDF to provide concise and accurate
+answers. If the answer to the question could not be found, print only:
+“Could not find the answer in the PDF!”
+
+Constraints: Only use the information provided in the PDF. Nothing else
+must be used. Never use filler sentences, apologies or anything other
+than the exact answer to the question.
+
+Tone and format: Use a concise and precise tone. You are answering for a
+general audience. Use professional language. Problems and fixes: The
+original notebook contained only a reminder instead of a complete system
+prompt, so I replaced it with explicit role, task, constraints, and
+tone/format instructions. Result: The chatbot was instructed to answer
+from the PDF context and use a fixed response when the answer could not
+be found.
+
+Task 9: Create three indexes with different chunk settings What I did:
+Created three chunking configurations and stored each configuration’s
+vectors in its own Pinecone index. Settings or values used: Setup A:
+chunk_size = 200; chunk_overlap = 20; index = rollno-chunk200; number of
+chunks = 9,532. Setup B: chunk_size = 500; chunk_overlap = 50; index =
+rollno-chunk500; number of chunks = 3,288. Setup C: chunk_size = 1000;
+chunk_overlap = 100; index = rollno-chunk1000; number of chunks = 1,253.
+Problems and fixes: I initially entered the chunk counts in the wrong
+order in my report table. I corrected them so the smallest chunk size
+has the largest chunk count. Result: The three configurations produced
+the recorded chunk counts. CHECK: Confirm all three index names are
+visible in the Pinecone dashboard.
+
+Task 10: Test all three indexes with the same question What I did:
+Selected each Pinecone index in turn, relaunched the chatbot in a fresh
+chat, and asked the same question for each setup. Settings or values
+used: Question = “What does a neural network do?” Setup A (200/20): “It
+learns patterns in data by adjusting the weights between input and
+output layers to minimize an error function.” Setup B (500/50): “It
+learns to transform input data into output predictions—typically
+classifying inputs into one of many labels.” Setup C (1000/100): “It
+multiplies the input data by one or more weights, scaling the input to
+produce a prediction.” Problems and fixes: The setup labels and chunk
+counts were initially entered in the wrong order in the report. I
+corrected the order. I also used the same question for all three
+configurations to make the comparison fair. Result: For this test
+question, Setup A gave the most informative answer because it mentioned
+learning patterns and adjusting weights to minimise error.
+
+Task 11: Clean my notebook before sharing What I did: Reviewed the
+notebook for temporary debugging code, inconsistent index references and
+saved outputs that could expose temporary information. Settings or
+values used: API-key placeholders required by the instructions:
+YOUR_PINECONE_API_KEY, YOUR_GROQ_API_KEY, YOUR_CLOUDFLARE_API_TOKEN and
+YOUR_CLOUDFLARE_ACCOUNT_ID. Problems and fixes: The review identified
+debugging prints that displayed the Cloudflare response, an inconsistent
+Pinecone index fallback, and a demo.close() cell used to close the
+Gradio interface. These should be checked and cleaned before the public
+notebook is saved. All real API keys must be replaced with placeholders,
+and outputs must be checked for exposed keys. Result: CHECK/PENDING:
+Complete the final cleanup, clear sensitive outputs, save the cleaned
+notebook, and verify that no credentials are visible before sharing.
+
+Task 12: Keep a log file What I did: Created this separate project log
+to record the tasks, settings, errors, fixes and results. Settings or
+values used: File name = BSCS26118_ICT_log.txt. Recorded the BGE Large
+embedding model, GPT-OSS-20B chat model, Pinecone vector dimension and
+all three chunk configurations. Problems and fixes: Recorded the
+Cloudflare 429 quota error and the Groq 404 model_not_found error, along
+with the fixes or diagnosis. Result: This project log documents the work
+and testing results. I will update any CHECK/PENDING items after
+verifying them.
+
+Task 13: Push my work to GitHub What I did: The instructions require
+uploading exactly three final files to the project repository: the
+cleaned notebook, the report exported as a PDF, and this log file.
+Settings or values used: Required files: BSCS26118_ICT_Lab13.ipynb,
+BSCS26118_ICT_Lab13_Report.pdf and BSCS26118_ICT_log.txt. Do not upload
+api_keys.txt. Problems and fixes: Before uploading, the notebook must
+have all real API keys replaced with placeholders and no output may
+display a key. The repository must contain only the three required
+project files for this task. Result: CHECK/PENDING: Upload the three
+final files, confirm that all three appear in the GitHub repository, and
+open the notebook on GitHub to verify that no API key is visible.
+
+note::::: I kept hitting the 10,000 neutron limit being used up problem which was by far the biggest issue i encountered in this projecttt...
