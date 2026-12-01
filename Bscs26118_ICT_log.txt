@@ -1,0 +1,146 @@
+BSCS26118 - ICT Lab 13 Project Log
+Project: PDF Question-Answering Chatbot
+
+Task 1: Create my GitHub repository
+
+What I did: I created a GitHub repository for the project and added a README file as required.
+
+Settings or values used: Repository name: BSCS26118_ICT_project.
+
+Problems and fixes: I did not face any issues while creating the repository.
+
+Result: It worked successfully.
+
+Task 2: Create a text file for API keys
+
+What I did: I created a text file to keep all the API keys needed for the project.
+
+Settings or values used: GROQ_API_KEY, PINECONE_API_KEY, CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID.
+
+Problems and fixes: I kept the keys in a separate file instead of putting them directly in the notebook.
+
+Result: The file was created successfully.
+
+Task 3: Create a Groq account and get an API key
+
+What I did: I created a Groq account, generated an API key and connected it to my notebook. I used Groq to generate answers for the chatbot.
+
+Settings or values used: Model: openai/gpt-oss-20b.
+
+Problems and fixes: I did not encounter any major problems.
+
+Result: The API connection worked and the model generated answers successfully.
+
+Task 4: Create a Pinecone account and get an API key
+
+What I did: I created a Pinecone account and generated an API key. I used Pinecone to store the PDF embeddings and retrieve relevant chunks when someone asks a question.
+
+Settings or values used: Vector dimension: 1024, distance metric: cosine, cloud: AWS, region: us-east-1. The three index names were rollno-chunk200, rollno-chunk500 and rollno-chunk1000.
+
+Problems and fixes: I had to make sure the index names in my notebook matched the ones created in Pinecone.
+
+Result: Pinecone was connected successfully.
+
+Task 5: Create a Cloudflare account and get the Account ID and API token
+
+What I did: I created a Cloudflare account and got the Account ID and API token. I used Cloudflare Workers AI to generate embeddings for the PDF chunks and questions.
+
+Settings or values used: Model: @cf/baai/bge-large-en-v1.5. Vector dimension: 1024.
+
+Problems and fixes: This was easily the biggest problem I faced in the project. I kept hitting Cloudflare's daily free limit of 10,000 neurons, which resulted in HTTP 429 errors with error code 4006. This interrupted my work several times. I checked the response status and body before raise_for_status() and found out that it was a usage limit issue, not a Python error.
+
+Result: The required BGE Large embedding model worked successfully once the quota issue was dealt with.
+
+Task 6: Open the notebook and set up the connections
+
+What I did: I uploaded the provided notebook to Google Colab, made a working copy and filled in the required API credentials and model settings.
+
+Settings or values used: Google Colab, Cloudflare embedding model: @cf/baai/bge-large-en-v1.5, Pinecone dimension: 1024 and Groq model: openai/gpt-oss-20b.
+
+Problems and fixes: I checked that the correct API keys and model names were being used for each service.
+
+Result: All the connections worked successfully.
+
+Task 7: Pass the PDF and create the embeddings
+
+What I did: I uploaded the PDF, extracted its text using PdfReader and split it into smaller chunks. I then generated embeddings through Cloudflare and stored them in Pinecone.
+
+Settings or values used: Chunk size: 500, chunk overlap: 50, embedding model: @cf/baai/bge-large-en-v1.5, vector dimension: 1024 and Pinecone index: rollno-chunk500.
+
+Problems and fixes: Cloudflare's 10,000-neuron daily limit kept interrupting the embedding process. I also made sure the Pinecone index name matched the one in the dashboard.
+
+Result: The process worked successfully and generated 3,288 chunks using the 500/50 configuration.
+
+Task 8: Write my own system prompt
+
+What I did: I wrote my own system prompt to make sure the chatbot only answers using information from the uploaded PDF.
+
+Settings or values used: I instructed the chatbot to act as a RAG model, give concise answers and respond with "Could not find the answer in the PDF!" if the answer was not available in the PDF.
+
+Problems and fixes: The original notebook only had a reminder to write a system prompt, so I replaced it with my own instructions.
+
+Result: The system prompt worked and restricted the chatbot to the provided PDF information.
+
+Task 9: Create three indexes with different chunk settings
+
+What I did: I created three separate Pinecone indexes to test different chunk sizes and see how they affected the chatbot's answers.
+
+Settings or values used:
+
+Setup A: Chunk size 200, overlap 20, index rollno-chunk200, 9,532 chunks.
+
+Setup B: Chunk size 500, overlap 50, index rollno-chunk500, 3,288 chunks.
+
+Setup C: Chunk size 1000, overlap 100, index rollno-chunk1000, 1,253 chunks.
+
+Problems and fixes: I initially mixed up the chunk counts in my report table but corrected them after checking the results.
+
+Result: All three indexes were created and worked successfully.
+
+Task 10: Test all three indexes with the same question
+
+What I did: I selected each index one by one, started a fresh chatbot session and asked the same question to compare the answers.
+
+Settings or values used:
+
+Question: "What does a neural network do?"
+
+Setup A (200/20): "It learns patterns in data by adjusting the weights between input and output layers to minimize an error function."
+
+Setup B (500/50): "It learns to transform input data into output predictions—typically classifying inputs into one of many labels."
+
+Setup C (1000/100): "It multiplies the input data by one or more weights, scaling the input to produce a prediction."
+
+Problems and fixes: I had initially mixed up the setup labels and chunk counts in my report. I corrected them and used the same question for all three tests.
+
+Result: All three indexes returned answers. I found Setup A's answer the most informative because it explained how neural networks learn patterns and adjust weights to reduce errors.
+
+Task 11: Clean my notebook before sharing
+
+What I did: I went through my notebook and removed unnecessary debugging code and outputs. I also checked the index references and replaced actual API keys with placeholders.
+
+Settings or values used: YOUR_PINECONE_API_KEY, YOUR_GROQ_API_KEY, YOUR_CLOUDFLARE_API_TOKEN and YOUR_CLOUDFLARE_ACCOUNT_ID.
+
+Problems and fixes: I found some debugging prints that displayed Cloudflare responses, an inconsistent Pinecone index fallback and a demo.close() cell. I cleaned these up and checked that no API keys were exposed.
+
+Result: The notebook was cleaned and saved successfully.
+
+Task 12: Keep a log file
+
+What I did: I created this log file to keep track of the tasks I completed, the settings I used and the problems I faced during the project.
+
+Settings or values used: File name: BSCS26118_ICT_log.txt. I included the embedding model, chat model, Pinecone settings and all three chunk configurations.
+
+Problems and fixes: I also recorded the Cloudflare 429 quota error and the Groq 404 model_not_found error and their causes.
+
+Result: The project log was created successfully.
+
+Task 13: Push my work to GitHub
+
+What I did: I uploaded the final project files to my GitHub repository.
+
+Settings or values used: The three uploaded files were BSCS26118_ICT_Lab13.ipynb, BSCS26118_ICT_Lab13_Report.pdf and BSCS26118_ICT_log.txt.
+
+Problems and fixes: I made sure that the actual API keys were not included and that api_keys.txt was not uploaded.
+
+Result: All three required files were uploaded successfully and were visible in the GitHub repository.
