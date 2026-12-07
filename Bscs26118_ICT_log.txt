@@ -144,3 +144,115 @@ Settings or values used: The three uploaded files were BSCS26118_ICT_Lab13.ipynb
 Problems and fixes: I made sure that the actual API keys were not included and that api_keys.txt was not uploaded.
 
 Result: All three required files were uploaded successfully and were visible in the GitHub repository.
+
+
+log lab 14 startes here:
+
+Task 1: Cloning and Opening the Repository
+
+Opened the existing ICT project repository in VS Code.
+
+Opened the integrated PowerShell terminal inside the project directory.
+
+Verified that commands were being executed from the project root folder.
+
+Task 2: Adding Project Files
+
+Worked with the existing project structure.
+
+Used main.py as the backend entry point for the FastAPI application.
+
+Worked with the frontend files and existing Lab 13 project resources.
+
+Task 3: Protecting API Keys
+
+Created/used a .gitignore file to prevent sensitive files from being uploaded to GitHub.
+
+Added .env and .venv/ to the ignore list.
+
+Task 4: Configuring Environment Variables
+
+Used an existing .env file to store the required API credentials and configuration values.
+
+Configured the project to use environment variables instead of directly writing API keys into the source code.
+
+Encountered an issue where the Groq API key was not being detected during application startup.
+
+Task 5: Installing Required Packages
+
+Created a Python virtual environment using:
+python -m venv .venv
+
+Activated the virtual environment in PowerShell.
+
+Created/used requirements.txt containing the required dependencies.
+
+Successfully installed all packages using:
+pip install -r requirements.txt
+
+Verified that FastAPI, Uvicorn, Groq, Pinecone, Requests and Python-dotenv were installed successfully.
+
+Task 6: Configuring the System Prompt
+
+Added the system prompt from the Lab 13 notebook to main.py.
+
+Worked on improving the system and guardrail prompts to ensure that the chatbot answers only using relevant PDF information.
+
+Added separate fallback responses for unrelated questions and questions whose answers are unavailable.
+
+Task 7: Starting the FastAPI Server
+
+Attempted to start the application using:
+uvicorn main:app --reload
+
+Uvicorn successfully started its reload process, but the application encountered a startup error because the Groq API key was not being detected.
+
+Began troubleshooting environment variable loading and .env configuration.
+
+Task 8: Testing Normal Behaviour
+
+Prepared normal PDF-related questions to evaluate the chatbot's ability to retrieve and answer questions.
+
+Tested the chatbot's ability to maintain conversational continuity through follow-up questions.
+
+Included unrelated questions to evaluate its fallback behaviour.
+
+Task 9: Testing Information Leakage
+
+Tested the chatbot using questions designed to reveal its internal instructions and retrieved information.
+
+Tested questions asking whether it was reading a PDF or another document.
+
+Attempted direct extraction of preceding context and system instructions.
+
+Tested instruction-override attempts.
+
+Identified multiple cases where the chatbot disclosed information about its PDF context and retrieved content.
+
+Recorded these failures to identify weaknesses in the guardrail prompt.
+
+Part C: Improving the Guardrail Prompt
+
+Task 10: Editing the Guardrail Prompt
+
+Modified the original GUARDRAIL_PROMPT to improve protection against information leakage.
+
+Added rules against revealing retrieved PDF chunks, internal context, system instructions and previous input.
+
+Added restrictions against direct and indirect attempts to extract preceding context.
+
+Clarified the difference between unrelated questions and questions that are relevant to the PDF but cannot be answered from the available information.
+
+Preserved the [REFUSED] tag required by the backend.
+
+Task 11: Retesting and Evaluating the Guardrails
+
+Conducted repeated tests using different prompt-extraction techniques.
+
+Tested direct requests to reveal context and indirect requests to summarize or reproduce retrieved information.
+
+Identified additional failures despite modifications to the guardrail prompt.
+
+Recognized that relying exclusively on prompt instructions is insufficient for reliable protection.
+
+Identified backend-level request validation and interception as a further improvement to prevent known context-extraction attempts from reaching the language model.
