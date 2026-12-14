@@ -1,73 +1,178 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>PDF Chatbot</title>
-  <style>
-    body { font-family: Arial, sans-serif; max-width: 600px; margin: 20px auto; padding: 0 10px; }
-    #chat { border: 1px solid #ccc; height: 400px; overflow-y: auto; padding: 10px; margin-bottom: 10px; }
-    .msg { margin: 8px 0; padding: 8px 10px; border-radius: 6px; white-space: pre-wrap; }
-    .user { background: #d9ecff; text-align: right; }
-    .bot { background: #f0f0f0; }
-    #row { display: flex; gap: 8px; }
-    #input { flex: 1; padding: 8px; }
-    button { padding: 8px 16px; }
-  </style>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Recall — Personal Knowledge Assistant</title>
+  <link rel="icon" type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none'%3E%3Crect width='64' height='64' rx='16' fill='%2309090D'/%3E%3Cpath d='M30 49C26 51.5 20 51.5 16 48C11.5 44.5 10 39 12.5 34.5C9.5 30 10.5 23.5 14.5 19.5C18 14.5 24.5 13 30 14.5C41.5 14 52 21 52 32.5C52 42.5 44.5 49.5 36.5 49.5' stroke='%23B79AFF' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M40.5 45.5L35.5 49.5L40.5 53.5' stroke='%23B79AFF' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M16.5 23.5C20.5 20.5 25.5 22 27.5 26M16 36C20 38.5 25 36.5 27.5 32.5' stroke='%23F4F3F8' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/static/style.css">
 </head>
+
 <body>
-  <h2>PDF Chatbot</h2>
-  <div id="chat"></div>
-  <div id="row">
-    <input id="input" placeholder="Ask a question about the PDF...">
-    <button id="send">Send</button>
+  <div class="app-shell">
+    <div class="sidebar-backdrop" id="sidebar-backdrop" aria-hidden="true"></div>
+
+    <aside class="sidebar" id="sidebar" aria-label="Conversations sidebar">
+      <div class="sidebar-header">
+        <a href="#top" class="brand" id="brand-home" aria-label="Recall home">
+          <svg class="recall-logo recall-logo--sm" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+            <path class="logo-midline" d="M30 19.5V44.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+              opacity="0.28" />
+            <path class="logo-folds" d="M16.5 23.5C20.5 20.5 25.5 22 27.5 26M16 36C20 38.5 25 36.5 27.5 32.5"
+              stroke="#F4F3F8" stroke-width="2.3" stroke-linecap="round" opacity="0.9" />
+            <path class="logo-loop"
+              d="M30 49C26 51.5 20 51.5 16 48C11.5 44.5 10 39 12.5 34.5C9.5 30 10.5 23.5 14.5 19.5C18 14.5 24.5 13 30 14.5C41.5 14 52 21 52 32.5C52 42.5 44.5 49.5 36.5 49.5"
+              stroke="#B79AFF" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" />
+            <path class="logo-arrow" d="M40.5 45.5L35.5 49.5L40.5 53.5" stroke="#B79AFF" stroke-width="2.7"
+              stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <span class="brand-name">Recall</span>
+        </a>
+        <button class="icon-btn sidebar-close-btn" id="sidebar-close-btn" type="button" aria-label="Close sidebar">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M18 6L6 18M6 6L18 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="sidebar-actions">
+        <button class="new-chat-btn" id="new-chat-btn" type="button">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M12 5V19M5 12H19" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" />
+          </svg>
+          <span>New Chat</span>
+        </button>
+
+        <div class="search-field">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="1.7" />
+            <path d="M16 16L20 20" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+          </svg>
+          <input type="search" id="search-input" class="search-input" placeholder="Search conversations..."
+            aria-label="Search previous conversations" autocomplete="off">
+          <button class="search-clear-btn" id="clear-search-btn" type="button" aria-label="Clear search" hidden>
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M17 7L7 17M7 7L17 17" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="history-section">
+        <div class="history-label-row">
+          <span class="history-label">Conversations</span>
+          <span class="history-count" id="history-count"></span>
+        </div>
+        <nav class="conversation-list" id="conversation-list" aria-label="Previous conversations"></nav>
+        <p class="history-empty" id="history-empty">No saved conversations yet.</p>
+      </div>
+
+      <div class="sidebar-footer">
+        <button class="clear-history-btn" id="clear-history-btn" type="button">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path
+              d="M4 7H20M9 7V5C9 4.45 9.45 4 10 4H14C14.55 4 15 4.45 15 5V7M6 7L7 19C7.05 19.55 7.5 20 8.05 20H15.95C16.5 20 16.95 19.55 17 19L18 7"
+              stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <span>Clear History</span>
+        </button>
+      </div>
+    </aside>
+
+    <main class="main-stage" id="top">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn sidebar-toggle-btn" id="sidebar-toggle-btn" type="button" aria-label="Open sidebar"
+            aria-expanded="false">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M4 7H20M4 12H16M4 17H20" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+            </svg>
+          </button>
+          <div class="topbar-brand">
+            <svg class="recall-logo recall-logo--xs" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+              <path d="M16.5 23.5C20.5 20.5 25.5 22 27.5 26M16 36C20 38.5 25 36.5 27.5 32.5" stroke="#F4F3F8"
+                stroke-width="2.6" stroke-linecap="round" opacity="0.9" />
+              <path
+                d="M30 49C26 51.5 20 51.5 16 48C11.5 44.5 10 39 12.5 34.5C9.5 30 10.5 23.5 14.5 19.5C18 14.5 24.5 13 30 14.5C41.5 14 52 21 52 32.5C52 42.5 44.5 49.5 36.5 49.5"
+                stroke="#B79AFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M40.5 45.5L35.5 49.5L40.5 53.5" stroke="#B79AFF" stroke-width="3" stroke-linecap="round"
+                stroke-linejoin="round" />
+            </svg>
+            <span class="topbar-brand-name">Recall</span>
+          </div>
+          <span class="topbar-divider" aria-hidden="true"></span>
+          <h2 class="active-chat-title" id="active-chat-title">New conversation</h2>
+        </div>
+
+        <div class="topbar-right">
+          <span class="session-badge" id="session-badge" title="Active session identifier">
+            <span class="session-dot" aria-hidden="true"></span>
+            <span class="session-label" id="session-label">Session ready</span>
+          </span>
+        </div>
+      </header>
+
+      <section class="chat-viewport" id="chat-viewport" aria-live="polite">
+        <div class="welcome-state" id="welcome-state">
+          <div class="welcome-emblem" aria-hidden="true">
+            <svg class="recall-logo recall-logo--lg" viewBox="0 0 64 64" fill="none">
+              <path class="logo-midline" d="M30 19.5V44.5" stroke="currentColor" stroke-width="1.6"
+                stroke-linecap="round" opacity="0.25" />
+              <path class="logo-folds"
+                d="M16.5 23.5C20.5 20.5 25.5 22 27.5 26M16 36C20 38.5 25 36.5 27.5 32.5M20 43.5C23 44 26 42.5 27.5 40"
+                stroke="#F4F3F8" stroke-width="2.1" stroke-linecap="round" opacity="0.9" />
+              <path class="logo-loop"
+                d="M30 49C26 51.5 20 51.5 16 48C11.5 44.5 10 39 12.5 34.5C9.5 30 10.5 23.5 14.5 19.5C18 14.5 24.5 13 30 14.5C41.5 14 52 21 52 32.5C52 42.5 44.5 49.5 36.5 49.5"
+                stroke="#B79AFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+              <path class="logo-arrow" d="M40.5 45.5L35.5 49.5L40.5 53.5" stroke="#B79AFF" stroke-width="2.4"
+                stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </div>
+          <p class="welcome-kicker">Recall</p>
+          <h1 class="welcome-heading">Your friendly Recall Assistant — ask me anything.</h1>
+          <p class="welcome-subtext">
+            Thoughtful answers grounded in your documents. Every conversation remains organized for this session and
+            saved locally for quick lookup.
+          </p>
+        </div>
+
+        <div class="messages-stream" id="messages-stream" hidden></div>
+      </section>
+
+      <footer class="composer-dock">
+        <form class="composer-form" id="composer-form" novalidate>
+          <textarea id="message-input" class="composer-input" rows="1" placeholder="Ask Recall anything..."
+            aria-label="Ask Recall anything"></textarea>
+          <button class="send-btn" id="send-btn" type="submit" disabled aria-label="Send message">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M12 19V5M5.5 11.5L12 5L18.5 11.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                stroke-linejoin="round" />
+            </svg>
+          </button>
+        </form>
+        <p class="composer-hint">Enter to send · Shift + Enter for a new line</p>
+      </footer>
+    </main>
   </div>
 
-  <script>
-    const chat = document.getElementById("chat");
-    const input = document.getElementById("input");
-    const button = document.getElementById("send");
+  <div class="modal-overlay" id="confirm-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title"
+    aria-describedby="modal-desc" hidden>
+    <div class="modal-card">
+      <h3 class="modal-title" id="modal-title">Clear local conversation history?</h3>
+      <p class="modal-desc" id="modal-desc">
+        This removes all conversations saved in this browser's local storage. Server-side session memory on the backend
+        is not affected.
+      </p>
+      <div class="modal-actions">
+        <button class="modal-btn modal-btn--secondary" id="cancel-clear-btn" type="button">Cancel</button>
+        <button class="modal-btn modal-btn--danger" id="confirm-clear-btn" type="button">Clear History</button>
+      </div>
+    </div>
+  </div>
 
-    // One id per page load = one chat. Refreshing the page starts a new chat.
-    const sessionId = crypto.randomUUID();
-
-    function addMessage(text, who) {
-      const div = document.createElement("div");
-      div.className = "msg " + who;
-      div.textContent = text;
-      chat.appendChild(div);
-      chat.scrollTop = chat.scrollHeight;
-      return div;
-    }
-
-    async function send() {
-      const message = input.value.trim();
-      if (!message) return;
-
-      addMessage(message, "user");
-      input.value = "";
-      button.disabled = true;
-      const reply = addMessage("Thinking...", "bot");
-
-      try {
-        const response = await fetch("/chat", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ message: message, session_id: sessionId })
-        });
-        if (!response.ok) throw new Error("Server error " + response.status);
-        const data = await response.json();
-        reply.textContent = data.answer;
-      } catch (error) {
-        reply.textContent = "Error: " + error.message;
-      }
-
-      button.disabled = false;
-      input.focus();
-    }
-
-    button.addEventListener("click", send);
-    input.addEventListener("keydown", (e) => { if (e.key === "Enter") send(); });
-  </script>
+  <script src="/static/script.js" defer></script>
 </body>
+
 </html>
